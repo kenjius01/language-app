@@ -29,6 +29,8 @@ const buttonVariants = cva(
           'bg-transparent text-slate-500 border-2 border-transparent hover:bg-slate-100 transition-none',
         sidebarOutline:
           'bg-sky-500/15 text-sky-500 border-sky-300 border-2 hover:bg-sky-500/30 transition-none',
+        locked:
+          'bg-neutral-200 text-primary-foreground border-neutral-400 border-b-4 active:border-b-0 hover:bg-neutral-200/90 cursor-not-allowed',
       },
       size: {
         default:

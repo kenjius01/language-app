@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import { Loading } from '@/components/skeleton/Loading';
 import { Button } from '@/components/ui/button';
+import { ROUTES } from '@/lib/routes';
 
 export default function Home() {
   const { isSignedIn } = useUser();
@@ -25,17 +26,17 @@ export default function Home() {
           <ClerkLoaded>
             {isSignedIn ? (
               <Button size={'lg'} variant={'secondary'} className="w-full" asChild>
-                <Link href="/learn">Continue learning</Link>
+                <Link href={ROUTES.LEARN}>Continue learning</Link>
               </Button>
             ) : (
               <div className="flex flex-col gap-4">
-                <SignUpButton mode="modal" forceRedirectUrl="/learn">
+                <SignUpButton mode="modal" forceRedirectUrl={ROUTES.LEARN}>
                   <Button size={'lg'} variant={'secondary'} className="w-full">
                     Get started
                   </Button>
                 </SignUpButton>
 
-                <SignInButton mode="modal" forceRedirectUrl="/learn">
+                <SignInButton mode="modal" forceRedirectUrl={ROUTES.LEARN}>
                   <Button size={'lg'} variant={'primaryOutline'} className="w-full">
                     I already have an account
                   </Button>

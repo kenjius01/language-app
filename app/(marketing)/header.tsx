@@ -5,6 +5,7 @@ import Image from 'next/image';
 
 import { Loading } from '@/components/skeleton/Loading';
 import { Button } from '@/components/ui/button';
+import { ROUTES } from '@/lib/routes';
 
 export const Header = () => {
   const { isSignedIn } = useUser();
@@ -23,7 +24,7 @@ export const Header = () => {
           {isSignedIn ? (
             <UserButton />
           ) : (
-            <SignInButton mode="modal" forceRedirectUrl="/learn">
+            <SignInButton mode="modal" forceRedirectUrl={ROUTES.LEARN}>
               <Button variant={'primary'}>LogIn</Button>
             </SignInButton>
           )}

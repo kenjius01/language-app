@@ -4,6 +4,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono, Noto_Sans, Playfair_Display } from 'next/font/google';
 
+import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
@@ -46,7 +47,10 @@ export default function RootLayout({
     >
       <TooltipProvider>
         <ClerkProvider>
-          <body className="min-h-full flex flex-col">{children}</body>
+          <body className="min-h-full flex flex-col">
+            <Toaster />
+            {children}
+          </body>
         </ClerkProvider>
       </TooltipProvider>
     </html>

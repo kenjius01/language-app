@@ -2,10 +2,13 @@ import { InfinityIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { courses } from '@/db/schema';
+import { ROUTES } from '@/lib/routes';
+
 import { Button } from '../ui/button';
 
 type Props = {
-  activeCourse: { imageSrc: string; title: string } | null;
+  activeCourse: typeof courses.$inferSelect;
   hearts: number;
   points: number;
   hasActiveSubscription: boolean;
@@ -14,10 +17,11 @@ type Props = {
 export const UserProgress = ({ activeCourse, hearts, points, hasActiveSubscription }: Props) => {
   return (
     <div className="flex items-center justify-between gap-x-2 w-full">
-      <Link href={'/course'}>
+      <Link href={ROUTES.COURSES}>
         <Button variant={'ghost'}>
           {activeCourse && (
             <Image
+              loading="eager"
               src={activeCourse.imageSrc}
               alt={activeCourse.title}
               width={32}
