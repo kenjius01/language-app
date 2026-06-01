@@ -2,13 +2,13 @@ import { InfinityIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { courses } from '@/db/schema';
 import { ROUTES } from '@/lib/routes';
+import { Course } from '@/lib/types';
 
 import { Button } from '../ui/button';
 
 type Props = {
-  activeCourse: typeof courses.$inferSelect;
+  activeCourse: Course;
   hearts: number;
   points: number;
   hasActiveSubscription: boolean;

@@ -3,15 +3,15 @@ import 'dotenv/config';
 import { neon } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
 
-import * as schema from '@/db/schema';
+import * as schema from '../db/schema';
 
 const sql = neon(process.env.DATABASE_URL!);
-
 const db = drizzle(sql, { schema });
 
 const main = async () => {
   try {
-    console.log('seeding database');
+    console.log('Seeding database');
+
     await db.delete(schema.courses);
     await db.delete(schema.userProgress);
     await db.delete(schema.units);
@@ -23,116 +23,176 @@ const main = async () => {
     await db.insert(schema.courses).values([
       {
         id: 1,
-        title: 'Spanish for Beginners',
+        title: 'Spanish',
         imageSrc: '/es.svg',
       },
       {
         id: 2,
-        title: 'Japanese',
-        imageSrc: '/jp.svg',
+        title: 'Italian',
+        imageSrc: '/it.svg',
       },
       {
         id: 3,
-        title: 'French for Beginners',
+        title: 'French',
         imageSrc: '/fr.svg',
       },
       {
         id: 4,
-        title: 'Italian for Beginners',
-        imageSrc: '/it.svg',
+        title: 'Croatian',
+        imageSrc: '/hr.svg',
       },
-      // {
-      //   id: 5,
-      //   title: 'Croatian for Beginners',
-      //   imageSrc: '/hr.svg',
-      // },
     ]);
 
     await db.insert(schema.units).values([
       {
         id: 1,
-        title: 'Unit 1: Basics',
-        description:
-          'Learn the basics of Spanish, including greetings, common phrases, and essential vocabulary.',
-        courseId: 1,
+        courseId: 1, // Spanish
+        title: 'Unit 1',
+        description: 'Learn the basics of Spanish',
         order: 1,
-      },
-    ]);
-    await db.insert(schema.lessons).values([
-      {
-        id: 1,
-        title: 'Lesson 1: Nouns',
-        unitId: 1,
-        order: 1,
-      },
-      {
-        id: 2,
-        title: 'Lesson 2: Verbs',
-        unitId: 1,
-        order: 2,
-      },
-      {
-        id: 3,
-        title: 'Lesson 3: Adjectives',
-        unitId: 1,
-        order: 3,
-      },
-      {
-        id: 4,
-        title: 'Lesson 4: Adverbs',
-        unitId: 1,
-        order: 4,
-      },
-      {
-        id: 5,
-        title: 'Lesson 5: Phrases',
-        unitId: 1,
-        order: 5,
-      },
-    ]);
-    await db.insert(schema.challenges).values([
-      {
-        id: 1,
-        lessonId: 1,
-        order: 1,
-        type: 'SELECT',
-        question: 'Which one of these is the "the man"?',
-      },
-    ]);
-    await db.insert(schema.challengeOptions).values([
-      {
-        id: 1,
-        challengeId: 1,
-        imageSrc: '/man.svg',
-        correct: true,
-        order: 1,
-        text: 'El hombre',
-        audioSrc: '/es_man.mp3',
-      },
-      {
-        id: 2,
-        challengeId: 1,
-        imageSrc: '/woman.svg',
-        correct: false,
-        order: 2,
-        text: 'La mujer',
-        audioSrc: '/es_woman.mp3',
-      },
-      {
-        id: 3,
-        challengeId: 1,
-        imageSrc: '/robot.svg',
-        correct: false,
-        order: 3,
-        text: 'El robot',
-        audioSrc: '/es_robot.mp3',
       },
     ]);
 
-    console.log('seeding finished!');
+    await db.insert(schema.lessons).values([
+      {
+        id: 1,
+        unitId: 1, // Unit 1 (Learn the basics...)
+        order: 1,
+        title: 'Nouns',
+      },
+      {
+        id: 2,
+        unitId: 1, // Unit 1 (Learn the basics...)
+        order: 2,
+        title: 'Verbs',
+      },
+      {
+        id: 3,
+        unitId: 1, // Unit 1 (Learn the basics...)
+        order: 3,
+        title: 'Verbs',
+      },
+      {
+        id: 4,
+        unitId: 1, // Unit 1 (Learn the basics...)
+        order: 4,
+        title: 'Verbs',
+      },
+      {
+        id: 5,
+        unitId: 1, // Unit 1 (Learn the basics...)
+        order: 5,
+        title: 'Verbs',
+      },
+    ]);
+
+    await db.insert(schema.challenges).values([
+      {
+        id: 1,
+        lessonId: 1, // Nouns
+        type: 'SELECT',
+        order: 1,
+        question: 'Which one of these is the "the man"?',
+      },
+      {
+        id: 2,
+        lessonId: 1, // Nouns
+        type: 'ASSIST',
+        order: 2,
+        question: '"the man"',
+      },
+      {
+        id: 3,
+        lessonId: 1, // Nouns
+        type: 'SELECT',
+        order: 3,
+        question: 'Which one of these is the "the robot"?',
+      },
+    ]);
+
+    await db.insert(schema.challengeOptions).values([
+      {
+        challengeId: 1, // Which one of these is "the man"?
+        imageSrc: '/man.svg',
+        correct: true,
+        text: 'el hombre',
+        audioSrc: '/es_man.mp3',
+        order: 1,
+      },
+      {
+        challengeId: 1,
+        imageSrc: '/woman.svg',
+        correct: false,
+        text: 'la mujer',
+        audioSrc: '/es_woman.mp3',
+        order: 2,
+      },
+      {
+        challengeId: 1,
+        imageSrc: '/robot.svg',
+        correct: false,
+        text: 'el robot',
+        audioSrc: '/es_robot.mp3',
+        order: 3,
+      },
+    ]);
+
+    await db.insert(schema.challengeOptions).values([
+      {
+        challengeId: 2, // "the man"?
+        correct: true,
+        text: 'el hombre',
+        audioSrc: '/es_man.mp3',
+        order: 1,
+      },
+      {
+        challengeId: 2,
+        correct: false,
+        text: 'la mujer',
+        audioSrc: '/es_woman.mp3',
+        order: 2,
+      },
+      {
+        challengeId: 2,
+        correct: false,
+        text: 'el robot',
+        audioSrc: '/es_robot.mp3',
+        order: 3,
+      },
+    ]);
+
+    await db.insert(schema.challengeOptions).values([
+      {
+        challengeId: 3, // Which one of these is the "the robot"?
+        imageSrc: '/man.svg',
+        correct: false,
+        text: 'el hombre',
+        audioSrc: '/es_man.mp3',
+        order: 1,
+      },
+      {
+        challengeId: 3,
+        imageSrc: '/woman.svg',
+        correct: false,
+        text: 'la mujer',
+        audioSrc: '/es_woman.mp3',
+        order: 2,
+      },
+      {
+        challengeId: 3,
+        imageSrc: '/robot.svg',
+        correct: true,
+        text: 'el robot',
+        audioSrc: '/es_robot.mp3',
+        order: 3,
+      },
+    ]);
+
+    console.log('Seeding finished');
   } catch (error) {
-    console.error('Error seeding database:', error);
-    throw new Error('Failed to seed database');
+    console.error(error);
+    throw new Error('Failed to seed the database');
   }
 };
+
 main();

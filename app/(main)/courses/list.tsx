@@ -5,14 +5,14 @@ import { useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { upsertUserProgress } from '@/actions/user-progress';
-import { courses, userProgress } from '@/db/schema';
 import { ROUTES } from '@/lib/routes';
+import { ActiveCourseId, CourseList } from '@/lib/types';
 
 import { Card } from './card';
 
 type Props = {
-  courses: (typeof courses.$inferSelect)[];
-  activeCourseId?: (typeof userProgress.$inferSelect)['activeCourseId'];
+  courses: CourseList;
+  activeCourseId?: ActiveCourseId;
 };
 
 export const List = ({ courses, activeCourseId }: Props) => {

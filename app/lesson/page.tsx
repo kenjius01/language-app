@@ -12,23 +12,24 @@ const LessonPage = async () => {
   const [lesson, userProgress] = await Promise.all([lessonData, userProgressData]);
 
   if (!lesson || !userProgress) {
+    console.log({ lesson, userProgress });
     redirect(ROUTES.LEARN);
   }
   const initialPercentage =
-    (lesson.challenges.filter((challenge) => challenge.completed).length /
-      lesson.challenges.length) *
-    100;
+    lesson.challenges.length > 0
+      ? (lesson.challenges.filter((challenge) => challenge.completed).length /
+          lesson.challenges.length) *
+        100
+      : 0;
 
   return (
-    <div>
-      <Quiz
-        initialLessonId={lesson.id}
-        initialLessonChallenges={lesson.challenges}
-        initialHearts={userProgress.hearts}
-        initialPercentage={initialPercentage}
-        userSubscription={null}
-      />
-    </div>
+    <Quiz
+      initialLessonId={lesson.id}
+      initialLessonChallenges={lesson.challenges}
+      initialHearts={userProgress.hearts}
+      initialPercentage={initialPercentage}
+      userSubscription={null}
+    />
   );
 };
 

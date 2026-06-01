@@ -1,4 +1,4 @@
-import { lessons, units } from '@/db/schema';
+import { LessonWithCompletion, LessonWithUnit, UnitData } from '@/lib/types';
 
 import { LessonButton } from './lesson-button.';
 import { UnitBanner } from './unit-banner';
@@ -8,14 +8,8 @@ type Props = {
   order: number;
   title: string;
   description: string;
-  lessons: (typeof lessons.$inferSelect & {
-    completed: boolean;
-  })[];
-  activeLesson:
-    | (typeof lessons.$inferSelect & {
-        unit: typeof units.$inferSelect;
-      })
-    | undefined;
+  lessons: LessonWithCompletion[];
+  activeLesson: LessonWithUnit | undefined;
   activeLessonPercentage: number;
 };
 

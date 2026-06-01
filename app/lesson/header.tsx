@@ -2,6 +2,7 @@ import { InfinityIcon, X } from 'lucide-react';
 import Image from 'next/image';
 
 import { Progress } from '@/components/ui/progress';
+import { useExitModal } from '@/store/use-exit-modal';
 
 type Props = {
   hearts: number;
@@ -10,9 +11,10 @@ type Props = {
 };
 
 export const Header = ({ hearts, percentage, hasActiveSubscription }: Props) => {
+  const { onOpen } = useExitModal();
   return (
     <header className="lg:pt-12.5 pt-5 px-10 flex gap-x-7 items-center justify-between max-w-285 mx-auto w-full">
-      <X onClick={() => {}} className="text-slate-500 hover:opacity-75 transition cursor-pointer" />
+      <X onClick={onOpen} className="text-slate-500 hover:opacity-75 transition cursor-pointer" />
       <Progress value={percentage} />
       <div className="text-rose-500 flex items-center font-bold">
         <Image src="/heart.svg" width={28} height={28} alt="heart" className="mr-2" />
