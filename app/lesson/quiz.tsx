@@ -74,6 +74,50 @@ export const Quiz = ({
   const onNext = () => {
     setActiveIndex((prev) => prev + 1);
   };
+
+  const handleCorrectAnswer = () => {
+    startTransition(() => {
+      upsertChallengeProgress(challenge.id)
+        .then((res) => {
+          if (res?.error === 'hearts') {
+            openHeartsModal();
+            return;
+          }
+          correctControls.play();
+          setStatus('correct');
+          setPercentage((prev) => prev + 100 / challenges.length);
+          if (initialPercentage === 100) {
+            setHearts((prev) => Math.min(prev + 1, 5));
+          }
+        })
+        .catch((err) => {
+          toast.error('Something went wrong!');
+          console.error(err);
+        });
+    });
+  };
+
+  const handleIncorrectAnswer = () => {
+    startTransition(() => {
+      reduceHeart(challenge.id)
+        .then((res) => {
+          if (res?.error === 'hearts') {
+            openHeartsModal();
+            return;
+          }
+          incorrectControls.play();
+          setStatus('incorrect');
+          if (!res?.error) {
+            setHearts((prev) => Math.max(prev - 1, 0));
+          }
+        })
+        .catch((err) => {
+          toast.error('Something went wrong!');
+          console.error(err);
+        });
+    });
+  };
+
   const onContinue = () => {
     if (!selectedOption) return;
     if (status === 'incorrect') {
@@ -92,45 +136,10 @@ export const Quiz = ({
     }
     const correctOption = options.find((option) => option.correct);
     if (!correctOption) return;
-    if (selectedOption === correctOption?.id) {
-      startTransition(() => {
-        upsertChallengeProgress(challenge.id)
-          .then((res) => {
-            if (res?.error === 'hearts') {
-              openHeartsModal();
-              return;
-            }
-            correctControls.play();
-            setStatus('correct');
-            setPercentage((prev) => prev + 100 / challenges.length);
-            if (initialPercentage === 100) {
-              setHearts((prev) => Math.min(prev + 1, 5));
-            }
-          })
-          .catch((err) => {
-            toast.error('Something went wrong!');
-            console.error(err);
-          });
-      });
+    if (selectedOption === correctOption.id) {
+      handleCorrectAnswer();
     } else {
-      startTransition(() => {
-        reduceHeart(challenge.id)
-          .then((res) => {
-            if (res?.error === 'hearts') {
-              openHeartsModal();
-              return;
-            }
-            incorrectControls.play();
-            setStatus('incorrect');
-            if (!res?.error) {
-              setHearts((prev) => Math.max(prev - 1, 0));
-            }
-          })
-          .catch((err) => {
-            toast.error('Something went wrong!');
-            console.error(err);
-          });
-      });
+      handleIncorrectAnswer();
     }
   };
   if (!challenge) {
