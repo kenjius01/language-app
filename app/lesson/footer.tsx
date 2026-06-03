@@ -1,5 +1,4 @@
 import { CheckCircle, XCircle } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useKey, useMedia } from 'react-use';
 
 import { Button } from '@/components/ui/button';
@@ -17,7 +16,7 @@ type Props = {
 export const Footer = ({ disabled, status, onCheck, lessonId }: Props) => {
   useKey('Enter', onCheck, {}, [onCheck]);
   const isMobile = useMedia('(max-width: 1024px)');
-  const router = useRouter();
+
   return (
     <footer
       className={cn(
@@ -42,9 +41,9 @@ export const Footer = ({ disabled, status, onCheck, lessonId }: Props) => {
         {status === 'completed' && (
           <Button
             size={isMobile ? 'sm' : 'lg'}
-            onClick={() => router.push(ROUTES.LESSON_DETAIL(lessonId || ''))}
+            onClick={() => (window.location.href = ROUTES.LESSON_DETAIL(lessonId!))}
           >
-            Continue
+            Try Practice Again
           </Button>
         )}
         <Button

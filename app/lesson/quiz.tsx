@@ -5,12 +5,14 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import Confetti from 'react-confetti';
-import { useAudio, useWindowSize } from 'react-use';
+import { useAudio, useMount, useWindowSize } from 'react-use';
 import { toast } from 'sonner';
 
 import { reduceHeart, upsertChallengeProgress } from '@/actions/challenge-progress';
 import { ROUTES } from '@/lib/routes';
-import { ChallengeStatus, ChallengeWithOptions } from '@/lib/types';
+import { ChallengeStatus, ChallengeWithOptions, UserSubscription } from '@/lib/types';
+import { useHeartsModal } from '@/store/use-hearts-modal';
+import { usePracticeModal } from '@/store/use-practice-modal';
 
 import { Challenge } from './challenge';
 import { Footer } from './footer';
@@ -23,7 +25,7 @@ type Props = {
   initialLessonId: number;
   initialLessonChallenges: ChallengeWithOptions[];
   initialHearts: number;
-  userSubscription: any;
+  userSubscription: UserSubscription | null;
 };
 export const Quiz = ({
   initialPercentage,
@@ -33,14 +35,19 @@ export const Quiz = ({
   userSubscription,
 }: Props) => {
   const { width, height } = useWindowSize();
+  const { open: openHeartsModal } = useHeartsModal();
+  const { open: openPracticeModal } = usePracticeModal();
   const router = useRouter();
 
   const [finishAudio, _f, finishControls] = useAudio({ src: '/finish.mp3' });
   const [correctAudio, _c, correctControls] = useAudio({ src: '/correct.wav' });
   const [incorrectAudio, _i, incorrectControls] = useAudio({ src: '/incorrect.wav' });
   const [pending, startTransition] = useTransition();
+
   const [hearts, setHearts] = useState(initialHearts);
-  const [percentage, setPercentage] = useState(initialPercentage);
+  const [percentage, setPercentage] = useState(() => {
+    return initialPercentage === 100 ? 0 : initialPercentage;
+  });
   const [challenges, setChallenges] = useState(initialLessonChallenges);
   const [activeIndex, setActiveIndex] = useState(() => {
     const uncompletedIndex = challenges.findIndex((challenge) => !challenge.completed);
@@ -48,10 +55,17 @@ export const Quiz = ({
   });
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [status, setStatus] = useState<ChallengeStatus>('none');
+  const [lessonId] = useState(initialLessonId);
 
   const challenge = challenges[activeIndex];
   const options = challenge?.challengeOptions || [];
   const title = challenge?.type === 'ASSIST' ? 'Select the correct answer' : challenge?.question;
+
+  useMount(() => {
+    if (initialPercentage === 100) {
+      openPracticeModal();
+    }
+  });
 
   const onSelectOption = (optionId: number) => {
     if (status !== 'none') return;
@@ -83,7 +97,7 @@ export const Quiz = ({
         upsertChallengeProgress(challenge.id)
           .then((res) => {
             if (res?.error === 'hearts') {
-              console.error('Not enough hearts');
+              openHeartsModal();
               return;
             }
             correctControls.play();
@@ -103,7 +117,7 @@ export const Quiz = ({
         reduceHeart(challenge.id)
           .then((res) => {
             if (res?.error === 'hearts') {
-              console.error('Not enough hearts');
+              openHeartsModal();
               return;
             }
             incorrectControls.play();
@@ -155,11 +169,7 @@ export const Quiz = ({
             <ResultCard variant="hearts" value={hearts} />
           </div>
         </div>
-        <Footer
-          lessonId={initialLessonId}
-          status="completed"
-          onCheck={() => router.push(ROUTES.LEARN)}
-        />
+        <Footer lessonId={lessonId} status="completed" onCheck={() => router.push(ROUTES.LEARN)} />
       </>
     );
   }

@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 import db from '@/db/drizzle';
-import { getUserProgress } from '@/db/queries';
+import { getUserProgress, getUserSubscription } from '@/db/queries';
 import { challengeProgress, userProgress } from '@/db/schema';
 import { ROUTES } from '@/lib/routes';
 
@@ -27,15 +27,17 @@ const getValidatedData = async (challengeId: number) => {
   const { userId } = await auth();
   if (!userId) throw new Error('Unauthorized');
 
-  const [currentUserProgress, challenge, existingChallengeProgress] = await Promise.all([
-    getUserProgress(),
-    db.query.challenges.findFirst({
-      where: (c, { eq }) => eq(c.id, challengeId),
-    }),
-    db.query.challengeProgress.findFirst({
-      where: (cp, { and, eq }) => and(eq(cp.userId, userId), eq(cp.challengeId, challengeId)),
-    }),
-  ]);
+  const [currentUserProgress, userSubscription, challenge, existingChallengeProgress] =
+    await Promise.all([
+      getUserProgress(),
+      getUserSubscription(),
+      db.query.challenges.findFirst({
+        where: (c, { eq }) => eq(c.id, challengeId),
+      }),
+      db.query.challengeProgress.findFirst({
+        where: (cp, { and, eq }) => and(eq(cp.userId, userId), eq(cp.challengeId, challengeId)),
+      }),
+    ]);
 
   if (!currentUserProgress) throw new Error('User progress not found');
   if (!challenge) throw new Error('Challenge not found');
@@ -43,6 +45,7 @@ const getValidatedData = async (challengeId: number) => {
   return {
     userId,
     currentUserProgress,
+    userSubscription,
     challenge,
     existingChallengeProgress,
     isPractice: !!existingChallengeProgress,
@@ -55,10 +58,16 @@ const getValidatedData = async (challengeId: number) => {
 
 export const upsertChallengeProgress = async (challengeId: number) => {
   // Dùng helper để lấy data sạch
-  const { userId, currentUserProgress, challenge, existingChallengeProgress, isPractice } =
-    await getValidatedData(challengeId);
+  const {
+    userId,
+    currentUserProgress,
+    userSubscription,
+    challenge,
+    existingChallengeProgress,
+    isPractice,
+  } = await getValidatedData(challengeId);
 
-  if (currentUserProgress.hearts <= 0 && !isPractice) {
+  if (currentUserProgress.hearts <= 0 && !isPractice && !userSubscription?.isActive) {
     return { error: 'hearts' };
   }
 
@@ -90,11 +99,12 @@ export const upsertChallengeProgress = async (challengeId: number) => {
 };
 
 export const reduceHeart = async (challengeId: number) => {
-  const { userId, currentUserProgress, challenge, isPractice } =
+  const { userId, currentUserProgress, challenge, isPractice, userSubscription } =
     await getValidatedData(challengeId);
 
   if (isPractice) return { error: 'practice' };
-  if (currentUserProgress.hearts <= 0) return { error: 'hearts' };
+  if (currentUserProgress.hearts <= 0 && !userSubscription?.isActive) return { error: 'hearts' };
+  if (userSubscription?.isActive) return { error: 'subscription' };
 
   await db
     .update(userProgress)

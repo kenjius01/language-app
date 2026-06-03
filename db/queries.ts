@@ -1,6 +1,8 @@
 import { auth } from '@clerk/nextjs/server';
 import { cache } from 'react';
 
+import { DAY_IN_MS } from '@/lib/constant';
+
 import db from './drizzle';
 
 export const getUserProgress = cache(async () => {
@@ -61,6 +63,16 @@ export const getCourses = cache(async () => {
 export const getCourseById = cache(async (courseId: number) => {
   const res = await db.query.courses.findFirst({
     where: (course, { eq }) => eq(course.id, courseId),
+    with: {
+      units: {
+        orderBy: (unit, { asc }) => asc(unit.order),
+        with: {
+          lessons: {
+            orderBy: (lesson, { asc }) => asc(lesson.order),
+          },
+        },
+      },
+    },
   });
   return res;
 });
@@ -152,4 +164,19 @@ export const getLessonPercentage = cache(async (lessonId?: number) => {
 
   const completedChallenges = lesson.challenges.filter((challenge) => challenge.completed).length;
   return Math.round((completedChallenges / lesson.challenges.length) * 100);
+});
+
+export const getUserSubscription = cache(async () => {
+  const { userId } = await auth();
+  if (!userId) return null;
+  const res = await db.query.userSubscription.findFirst({
+    where: (subscription, { eq }) => eq(subscription.userId, userId),
+  });
+  if (!res) return null;
+  const isActive =
+    res.stripePriceId && res.stripeCurrentPeriodEnd.getTime() + DAY_IN_MS > Date.now();
+  return {
+    ...res,
+    isActive: !!isActive,
+  };
 });

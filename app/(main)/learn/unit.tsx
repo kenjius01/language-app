@@ -1,4 +1,4 @@
-import { LessonWithCompletion, LessonWithUnit, UnitData } from '@/lib/types';
+import { LessonWithCompletion, LessonWithUnit } from '@/lib/types';
 
 import { LessonButton } from './lesson-button.';
 import { UnitBanner } from './unit-banner';
@@ -14,8 +14,6 @@ type Props = {
 };
 
 export const Unit = ({
-  id,
-  order,
   title,
   description,
   lessons,

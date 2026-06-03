@@ -5,6 +5,8 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono, Noto_Sans, Playfair_Display } from 'next/font/google';
 
 import { ExitModal } from '@/components/modal/exit-modal';
+import { HeartsModal } from '@/components/modal/hearts-modal';
+import { PracticeModal } from '@/components/modal/practice-modal';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -45,12 +47,15 @@ export default function RootLayout({
         notoSans.variable,
         playfairDisplayHeading.variable
       )}
+      suppressHydrationWarning
     >
       <TooltipProvider>
         <ClerkProvider>
           <body className="min-h-full flex flex-col">
             <Toaster />
             <ExitModal />
+            <HeartsModal />
+            <PracticeModal />
             {children}
           </body>
         </ClerkProvider>

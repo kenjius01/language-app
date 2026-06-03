@@ -1,4 +1,12 @@
-import { challengeOptions, challenges, courses, lessons, units, userProgress } from '@/db/schema';
+import {
+  challengeOptions,
+  challenges,
+  courses,
+  lessons,
+  units,
+  userProgress,
+  userSubscription,
+} from '@/db/schema';
 
 // Challenge Types
 export type ChallengeStatus = 'correct' | 'incorrect' | 'none' | 'completed';
@@ -8,6 +16,9 @@ export type ChallengeOption = typeof challengeOptions.$inferSelect;
 export type ChallengeWithOptions = Challenge & {
   completed: boolean;
   challengeOptions: ChallengeOption[];
+};
+export type UserSubscription = typeof userSubscription.$inferSelect & {
+  isActive: boolean;
 };
 
 // Course Types
