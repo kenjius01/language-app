@@ -2,11 +2,11 @@ import { Edit, required, SimpleForm, TextInput } from 'react-admin';
 
 export const CourseEdit = () => {
   return (
-    <Edit>
+    <Edit title="Edit course" redirect="list">
       <SimpleForm>
-        <TextInput source="id" validate={[required()]} label="Id" />
-        <TextInput source="title" validate={[required()]} label="Title" />
-        <TextInput source="imageSrc" validate={[required()]} label="Image" />
+        <TextInput source="id" label="ID" disabled />
+        <TextInput source="title" validate={[required()]} label="Course title" />
+        <TextInput source="imageSrc" validate={[required()]} label="Cover image URL" />
       </SimpleForm>
     </Edit>
   );

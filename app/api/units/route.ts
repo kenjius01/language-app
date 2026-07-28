@@ -2,22 +2,20 @@ import { NextResponse } from 'next/server';
 
 import db from '@/db/drizzle';
 import { units } from '@/db/schema';
-import { isAdmin } from '@/lib/admin';
+import { adminListResponse, authorizeAdmin } from '@/lib/admin-api';
 
 export const GET = async () => {
-  if (!isAdmin()) {
-    return new NextResponse('Unauthorized', { status: 401 });
-  }
+  const denied = await authorizeAdmin();
+  if (denied) return denied;
 
   const data = await db.query.units.findMany();
 
-  return NextResponse.json(data);
+  return adminListResponse('units', data);
 };
 
 export const POST = async (req: Request) => {
-  if (!isAdmin()) {
-    return new NextResponse('Unauthorized', { status: 401 });
-  }
+  const denied = await authorizeAdmin();
+  if (denied) return denied;
 
   const body = await req.json();
 

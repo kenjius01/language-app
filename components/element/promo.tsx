@@ -6,7 +6,7 @@ import { ROUTES } from '@/lib/routes';
 
 export const Promo = () => {
   return (
-    <div className="border-2 rounded-xl p-4 space-y-4">
+    <div className="space-y-4 rounded-2xl border bg-card p-4 shadow-sm">
       <div className="space-y-2">
         <div className="flex items-center gap-x-2">
           <Image src="/unlimited.svg" alt="Pro" height={26} width={26} />

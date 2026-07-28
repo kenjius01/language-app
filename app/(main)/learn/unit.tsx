@@ -22,7 +22,7 @@ export const Unit = ({
 }: Props) => {
   const totalLessons = lessons.length - 1;
   return (
-    <div className="rounded-lg border border-gray-300 p-4">
+    <section className="rounded-2xl border bg-card p-3 shadow-sm sm:p-4">
       <UnitBanner title={title} description={description} />
       <div className="flex items-center flex-col relative">
         {lessons.map((lesson, index) => {
@@ -41,6 +41,6 @@ export const Unit = ({
           );
         })}
       </div>
-    </div>
+    </section>
   );
 };

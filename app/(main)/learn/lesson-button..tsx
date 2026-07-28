@@ -54,10 +54,7 @@ export const LessonButton = ({ id, index, isCurrent, isLocked, totalCount, perce
       >
         {isCurrent ? (
           <div className="h-25.5 w-25.5 relative">
-            <div
-              className="absolute -top-6 left-2.5 px-3 py-2.5 border-2 font-bold uppercase
-             text-green-500 bg-white rounded-xl animate-bounce tracking-wide z-10"
-            >
+            <div className="absolute -top-6 left-2.5 z-10 rounded-xl border-2 border-secondary/30 bg-card px-3 py-2.5 font-bold uppercase tracking-wide text-secondary shadow-sm motion-safe:animate-bounce">
               Start
               <div
                 className="absolute left-1/2 -bottom-2 w-0 h-0 border-x-8 border-x-transparent 
@@ -68,10 +65,10 @@ export const LessonButton = ({ id, index, isCurrent, isLocked, totalCount, perce
               value={Number.isNaN(percentage) ? 0 : percentage}
               styles={{
                 path: {
-                  stroke: '#4ade80',
+                  stroke: 'var(--secondary)',
                 },
                 trail: {
-                  stroke: '#e5e7eb ',
+                  stroke: 'var(--muted)',
                 },
               }}
             >
@@ -84,7 +81,7 @@ export const LessonButton = ({ id, index, isCurrent, isLocked, totalCount, perce
                   className={cn(
                     'size-10',
                     isLocked
-                      ? 'text-neutral-400 fill-neutral-400 stroke-neutral-400'
+                      ? 'fill-muted-foreground text-muted-foreground stroke-muted-foreground'
                       : 'text-primary-foreground fill-primary-foreground',
                     isCompleted && 'fill-none stroke-4'
                   )}
@@ -102,7 +99,7 @@ export const LessonButton = ({ id, index, isCurrent, isLocked, totalCount, perce
               className={cn(
                 'size-10',
                 isLocked
-                  ? 'text-neutral-400 fill-neutral-400 stroke-neutral-400'
+                  ? 'fill-muted-foreground text-muted-foreground stroke-muted-foreground'
                   : 'text-primary-foreground fill-primary-foreground',
                 isCompleted && 'fill-none stroke-4'
               )}

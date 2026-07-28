@@ -1,24 +1,22 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import Confetti from 'react-confetti';
-import { useAudio, useMount, useWindowSize } from 'react-use';
+import { useMount } from 'react-use';
 import { toast } from 'sonner';
 
 import { reduceHeart, upsertChallengeProgress } from '@/actions/challenge-progress';
-import { ROUTES } from '@/lib/routes';
-import { ChallengeStatus, ChallengeWithOptions, UserSubscription } from '@/lib/types';
+import { ExerciseRenderer } from '@/components/lesson/exercise-renderer';
+import { LessonSummary } from '@/components/lesson/lesson-summary';
+import { Badge } from '@/components/ui/badge';
+import { useLessonSession } from '@/hooks/use-lesson-session';
+import { evaluateExercise, getCorrectAnswerLabel } from '@/lib/exercise';
+import { ChallengeWithOptions, UserSubscription } from '@/lib/types';
 import { useHeartsModal } from '@/store/use-hearts-modal';
 import { usePracticeModal } from '@/store/use-practice-modal';
 
-import { Challenge } from './challenge';
 import { Footer } from './footer';
 import { Header } from './header';
-import { QuestionBubble } from './question-bubble';
-import { ResultCard } from './result-card';
 
 type Props = {
   initialPercentage: number;
@@ -26,194 +24,152 @@ type Props = {
   initialLessonChallenges: ChallengeWithOptions[];
   initialHearts: number;
   userSubscription: UserSubscription | null;
+  nextLessonId: number | null;
 };
-export const Quiz = ({
+export function Quiz({
   initialPercentage,
   initialLessonId,
-  initialLessonChallenges,
+  initialLessonChallenges: challenges,
   initialHearts,
   userSubscription,
-}: Props) => {
-  const { width, height } = useWindowSize();
-  const { open: openHeartsModal } = useHeartsModal();
-  const { open: openPracticeModal } = usePracticeModal();
-  const router = useRouter();
-
-  const [finishAudio, _f, finishControls] = useAudio({ src: '/finish.mp3' });
-  const [correctAudio, _c, correctControls] = useAudio({ src: '/correct.wav' });
-  const [incorrectAudio, _i, incorrectControls] = useAudio({ src: '/incorrect.wav' });
-  const [pending, startTransition] = useTransition();
-
+  nextLessonId,
+}: Props) {
+  const initialIndex = Math.max(
+    0,
+    challenges.findIndex((challenge) => !challenge.completed)
+  );
+  const { session, save, clear } = useLessonSession(initialLessonId, initialIndex);
   const [hearts, setHearts] = useState(initialHearts);
-  const [percentage, setPercentage] = useState(() => {
-    return initialPercentage === 100 ? 0 : initialPercentage;
-  });
-  const [challenges, setChallenges] = useState(initialLessonChallenges);
-  const [activeIndex, setActiveIndex] = useState(() => {
-    const uncompletedIndex = challenges.findIndex((challenge) => !challenge.completed);
-    return uncompletedIndex === -1 ? 0 : uncompletedIndex;
-  });
-  const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [status, setStatus] = useState<ChallengeStatus>('none');
-  const [lessonId] = useState(initialLessonId);
-
-  const challenge = challenges[activeIndex];
-  const options = challenge?.challengeOptions || [];
-  const title = challenge?.type === 'ASSIST' ? 'Select the correct answer' : challenge?.question;
-
+  const [pending, startTransition] = useTransition();
+  const router = useRouter();
+  const { open: openHearts } = useHeartsModal();
+  const { open: openPractice } = usePracticeModal();
+  const challenge = challenges[session.activeIndex];
+  const percentage = challenge
+    ? Math.round((session.activeIndex / Math.max(challenges.length, 1)) * 100)
+    : 100;
   useMount(() => {
-    if (initialPercentage === 100) {
-      openPracticeModal();
-    }
+    if (initialPercentage === 100) openPractice();
   });
-
-  const onSelectOption = (optionId: number) => {
-    if (status !== 'none') return;
-    setSelectedOption(optionId);
-  };
-  const onNext = () => {
-    setActiveIndex((prev) => prev + 1);
-  };
-
-  const handleCorrectAnswer = () => {
-    startTransition(() => {
-      upsertChallengeProgress(challenge.id)
-        .then((res) => {
-          if (res?.error === 'hearts') {
-            openHeartsModal();
-            return;
-          }
-          correctControls.play();
-          setStatus('correct');
-          setPercentage((prev) => prev + 100 / challenges.length);
-          if (initialPercentage === 100) {
-            setHearts((prev) => Math.min(prev + 1, 5));
-          }
-        })
-        .catch((err) => {
-          toast.error('Something went wrong!');
-          console.error(err);
-        });
-    });
-  };
-
-  const handleIncorrectAnswer = () => {
-    startTransition(() => {
-      reduceHeart(challenge.id)
-        .then((res) => {
-          if (res?.error === 'hearts') {
-            openHeartsModal();
-            return;
-          }
-          incorrectControls.play();
-          setStatus('incorrect');
-          if (!res?.error) {
-            setHearts((prev) => Math.max(prev - 1, 0));
-          }
-        })
-        .catch((err) => {
-          toast.error('Something went wrong!');
-          console.error(err);
-        });
-    });
-  };
-
-  const onContinue = () => {
-    if (!selectedOption) return;
-    if (status === 'incorrect') {
-      setStatus('none');
-      setSelectedOption(null);
-      return;
+  const update = (patch: Partial<typeof session>) =>
+    save({ ...session, startedAt: session.startedAt || Date.now(), ...patch });
+  const check = () => {
+    if (!challenge) return;
+    if (session.status !== 'none') {
+      if (session.status === 'incorrect') return update({ status: 'none', response: null });
+      const nextIndex = session.activeIndex + 1;
+      return update({
+        activeIndex: nextIndex,
+        response: null,
+        status: 'none',
+        completedAt: nextIndex >= challenges.length ? Date.now() : undefined,
+      });
     }
-    if (status === 'correct') {
-      if (activeIndex === challenges.length - 1) {
-        finishControls.play();
+    const correct = evaluateExercise(challenge, session.response);
+    startTransition(async () => {
+      try {
+        if (correct) {
+          const result = await upsertChallengeProgress(challenge.id);
+          if (result?.error === 'hearts') return openHearts();
+          if (result?.heartDelta) setHearts((value) => Math.min(5, value + result.heartDelta));
+          update({
+            status: 'correct',
+            correctCount: session.correctCount + 1,
+            xpEarned: session.xpEarned + (result?.awardedPoints ?? 0),
+            learnedWords: [
+              ...session.learnedWords,
+              ...challenge.challengeOptions
+                .filter((option) => option.correct)
+                .map((option) => option.text),
+            ],
+          });
+        } else {
+          const result = await reduceHeart(challenge.id);
+          if (result?.error === 'hearts') return openHearts();
+          if (result?.heartDelta) setHearts((value) => Math.max(0, value + result.heartDelta));
+          update({
+            status: 'incorrect',
+            incorrectCount: session.incorrectCount + 1,
+            mistakes: [...session.mistakes, challenge.question],
+          });
+        }
+      } catch (error) {
+        console.error(error);
+        toast.error('Your answer could not be saved. Please try again.');
       }
-      onNext();
-      setStatus('none');
-      setSelectedOption(null);
-      return;
-    }
-    const correctOption = options.find((option) => option.correct);
-    if (!correctOption) return;
-    if (selectedOption === correctOption.id) {
-      handleCorrectAnswer();
-    } else {
-      handleIncorrectAnswer();
-    }
+    });
   };
-  if (!challenge) {
+  if (!challenge)
     return (
-      <>
-        {finishAudio}
-        {correctAudio}
-        {incorrectAudio}
-        <Confetti
-          width={width}
-          height={height}
-          recycle={false}
-          numberOfPieces={500}
-          tweenDuration={10000}
-        />
-        <div className="flex flex-col gap-y-4 lg:gap-y-8 max-w-lg mx-auto text-center items-center justify-center h-full">
-          <Image
-            src="/finish.svg"
-            alt="Finish"
-            className="hidden lg:block"
-            height={100}
-            width={100}
-          />
-          <Image
-            src="/finish.svg"
-            alt="Finish"
-            className="block lg:hidden"
-            height={50}
-            width={50}
-          />
-          <h1 className="text-xl lg:text-3xl font-bold text-neutral-700">
-            Great job! <br /> You&apos;ve completed the lesson.
-          </h1>
-          <div className="flex items-center gap-x-4 w-full">
-            <ResultCard variant="points" value={challenges.length * 10} />
-            <ResultCard variant="hearts" value={hearts} />
-          </div>
-        </div>
-        <Footer lessonId={lessonId} status="completed" onCheck={() => router.push(ROUTES.LEARN)} />
-      </>
+      <LessonSummary
+        correct={session.correctCount}
+        incorrect={session.incorrectCount}
+        elapsedSeconds={Math.max(
+          1,
+          Math.round(((session.completedAt ?? session.startedAt) - session.startedAt) / 1000)
+        )}
+        xp={session.xpEarned}
+        words={session.learnedWords}
+        mistakes={session.mistakes}
+        onRestart={() => {
+          clear();
+          router.refresh();
+        }}
+        nextLessonId={nextLessonId}
+      />
     );
-  }
-
   return (
-    <>
-      {finishAudio}
-      {correctAudio}
-      {incorrectAudio}
+    <div className="flex min-h-dvh flex-col">
       <Header
         hearts={hearts}
-        percentage={percentage}
+        percentage={Math.max(initialPercentage === 100 ? 0 : initialPercentage, percentage)}
         hasActiveSubscription={!!userSubscription?.isActive}
+        current={session.activeIndex + 1}
+        total={challenges.length}
       />
-      <div className="flex-1">
-        <div className="h-full flex items-center justify-center">
-          <div className="lg:min-h-87.5 lg:w-150 w-full px-6 lg:px-0 flex flex-col gap-y-12">
-            <h1 className="text-lg lg:text-3xl text-center lg:text-start font-bold text-neutral-700">
-              {title}
-            </h1>
-            <div>
-              {challenge.type === 'ASSIST' && <QuestionBubble question={challenge.question} />}
-              <Challenge
-                options={options}
-                onSelect={onSelectOption}
-                status={status}
-                selectOption={selectedOption}
-                disabled={pending}
-                type={challenge.type}
-              />
-            </div>
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-8 sm:px-6">
+        <div className="mb-8">
+          <div className="mb-3 flex items-center gap-2">
+            <Badge variant="outline">Difficulty {challenge.difficulty}</Badge>
+            {challenge.allowSkip && <Badge variant="secondary">Skippable</Badge>}
           </div>
+          <p className="text-sm font-semibold text-primary">
+            {challenge.instruction ?? 'Choose or enter the best answer'}
+          </p>
+          <h1 className="mt-2 font-heading text-2xl font-bold sm:text-3xl">{challenge.question}</h1>
         </div>
-      </div>
-      <Footer disabled={pending || !selectedOption} status={status} onCheck={onContinue} />
-    </>
+        <ExerciseRenderer
+          exercise={challenge}
+          response={session.response}
+          onChange={(response) => session.status === 'none' && update({ response })}
+          disabled={pending || session.status !== 'none'}
+        />
+      </main>
+      <Footer
+        disabled={pending || session.response == null || session.response === ''}
+        status={session.status}
+        onCheck={check}
+        explanation={
+          session.status === 'none'
+            ? undefined
+            : session.status === 'correct'
+              ? (challenge.explanation ?? 'That is correct.')
+              : `${challenge.explanation ?? 'Review the answer and try once more.'} Correct answer: ${getCorrectAnswerLabel(challenge)}`
+        }
+        onSkip={
+          challenge.allowSkip
+            ? () => {
+                const nextIndex = session.activeIndex + 1;
+                update({
+                  activeIndex: nextIndex,
+                  response: null,
+                  status: 'none',
+                  completedAt: nextIndex >= challenges.length ? Date.now() : undefined,
+                });
+              }
+            : undefined
+        }
+      />
+    </div>
   );
-};
+}

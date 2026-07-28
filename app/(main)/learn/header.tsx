@@ -9,14 +9,14 @@ type Props = {
 };
 export const Header = ({ title }: Props) => {
   return (
-    <div className="sticky top-0 bg-white pb-3 lg:pt-7 lg:-mt-7 flex items-center justify-between border-b-2 mb-5 text-neutral-400 lg:z-50">
-      <Link href={ROUTES.COURSES}>
-        <Button>
-          <ArrowLeft className="h-5 w-5 stroke-2 text-neutral-400" />
-        </Button>
-      </Link>
-      <h1 className="font-bold text-lg">{title}</h1>
-      <div />
+    <div className="sticky top-16 z-20 mb-5 flex items-center justify-between border-b bg-background/90 py-3 text-muted-foreground backdrop-blur-xl lg:top-0">
+      <Button asChild variant="ghost" size="icon">
+        <Link href={ROUTES.COURSES} aria-label="Change language course">
+          <ArrowLeft className="size-5" />
+        </Link>
+      </Button>
+      <h2 className="font-heading text-lg font-bold text-foreground">{title}</h2>
+      <div className="size-10" aria-hidden="true" />
     </div>
   );
 };

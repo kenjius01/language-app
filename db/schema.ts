@@ -2,6 +2,7 @@ import { relations } from 'drizzle-orm';
 import {
   boolean,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   serial,
@@ -56,7 +57,22 @@ export const lessonsRelations = relations(lessons, ({ one, many }) => ({
   challenges: many(challenges),
 }));
 
-export const challengeEnums = pgEnum('type', ['SELECT', 'ASSIST']);
+export const challengeEnums = pgEnum('type', [
+  'SELECT',
+  'ASSIST',
+  'MULTI_SELECT',
+  'MATCHING',
+  'SENTENCE_ORDER',
+  'FILL_BLANK',
+  'TRANSLATION',
+  'LISTEN_SELECT',
+  'LISTEN_WRITE',
+  'IMAGE_CHOICE',
+  'SPEAKING',
+  'FLASHCARD',
+  'CONVERSATION',
+  'FREE_WRITING',
+]);
 
 export const challenges = pgTable('challenges', {
   id: serial('id').primaryKey(),
@@ -66,6 +82,13 @@ export const challenges = pgTable('challenges', {
   order: integer('order').notNull(),
   type: challengeEnums('type').notNull(),
   question: text('question').notNull(),
+  instruction: text('instruction'),
+  explanation: text('explanation'),
+  audioSrc: text('audio_src'),
+  hint: text('hint'),
+  difficulty: integer('difficulty').notNull().default(1),
+  allowSkip: boolean('allow_skip').notNull().default(false),
+  correctAnswer: jsonb('correct_answer').$type<unknown>(),
 });
 
 export const challengesRelations = relations(challenges, ({ one, many }) => ({

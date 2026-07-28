@@ -21,7 +21,7 @@ const ShopPage = async () => {
   const isPro = !!userSubscription?.isActive;
 
   return (
-    <div className="flex flex-row-reverse gap-12 px-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-row-reverse gap-8 px-4 py-6 sm:px-6 lg:px-8">
       <StickyWrapper>
         <UserProgress
           activeCourse={userProgress.activeCourse}
@@ -33,7 +33,7 @@ const ShopPage = async () => {
       <FeedWrapper>
         <div className="w-full flex flex-col items-center">
           <Image src="/shop.svg" alt="Shop" width={90} height={90} />
-          <h1 className="text-center font-bold text-neutral-800 text-2xl my-6">Shop</h1>
+          <h1 className="my-6 text-center font-heading text-3xl font-bold">Shop</h1>
           <p className="text-center text-muted-foreground text-lg mb-6">
             Spend your points on cool stuff
           </p>

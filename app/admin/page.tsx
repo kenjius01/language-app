@@ -1,14 +1,11 @@
-import { redirect } from 'next/navigation';
+import { getAdminAccess } from '@/lib/admin';
 
-import { isAdmin } from '@/lib/admin';
-import { ROUTES } from '@/lib/routes';
-
+import { AdminAccessDenied } from './access-denied';
 import App from './client-app';
 
 const AdminPage = async () => {
-  if (!(await isAdmin())) {
-    redirect(ROUTES.HOME);
-  }
+  const access = await getAdminAccess();
+  if (!access.allowed) return <AdminAccessDenied reason={access.reason} />;
 
   return <App />;
 };

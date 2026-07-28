@@ -2,12 +2,12 @@ import { Edit, NumberInput, ReferenceInput, required, SimpleForm, TextInput } fr
 
 export const UnitEdit = () => {
   return (
-    <Edit>
+    <Edit title="Edit unit" redirect="list">
       <SimpleForm>
-        <NumberInput source="id" validate={[required()]} label="Id" />
-        <TextInput source="title" validate={[required()]} label="Title" />
+        <NumberInput source="id" label="ID" disabled />
+        <TextInput source="title" validate={[required()]} label="Unit title" />
         <TextInput source="description" validate={[required()]} label="Description" />
-        <ReferenceInput source="courseId" reference="courses" />
+        <ReferenceInput source="courseId" reference="courses" label="Course" />
         <NumberInput source="order" validate={[required()]} label="Order" />
       </SimpleForm>
     </Edit>

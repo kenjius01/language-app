@@ -4,8 +4,8 @@ type Props = {
 
 const LessonLayout = ({ children }: Props) => {
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex flex-col h-full w-full">{children}</div>
+    <div className="min-h-dvh bg-background text-foreground">
+      <div className="min-h-dvh w-full">{children}</div>
     </div>
   );
 };

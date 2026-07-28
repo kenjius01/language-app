@@ -96,6 +96,7 @@ export const upsertChallengeProgress = async (challengeId: number) => {
   }
 
   revalidateChallengePaths(challenge.lessonId);
+  return { awardedPoints: 10, heartDelta: isPractice ? 1 : 0 };
 };
 
 export const reduceHeart = async (challengeId: number) => {
@@ -112,4 +113,5 @@ export const reduceHeart = async (challengeId: number) => {
     .where(eq(userProgress.userId, userId));
 
   revalidateChallengePaths(challenge.lessonId);
+  return { heartDelta: -1 };
 };

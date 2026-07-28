@@ -2,12 +2,12 @@ import { Datagrid, List, NumberField, ReferenceField, TextField } from 'react-ad
 
 export const LessonList = () => {
   return (
-    <List>
-      <Datagrid rowClick="edit">
-        <TextField source="id" />
-        <TextField source="title" />
-        <ReferenceField source="unitId" reference="units" />
-        <NumberField source="order" />
+    <List title="Lessons" sort={{ field: 'order', order: 'ASC' }} perPage={25}>
+      <Datagrid rowClick="edit" bulkActionButtons={false}>
+        <TextField source="id" label="ID" />
+        <TextField source="title" label="Lesson title" />
+        <ReferenceField source="unitId" reference="units" label="Unit" />
+        <NumberField source="order" label="Order" />
       </Datagrid>
     </List>
   );

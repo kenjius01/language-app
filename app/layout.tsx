@@ -7,6 +7,7 @@ import { Geist, Geist_Mono, Noto_Sans, Playfair_Display } from 'next/font/google
 import { ExitModal } from '@/components/modal/exit-modal';
 import { HeartsModal } from '@/components/modal/hearts-modal';
 import { PracticeModal } from '@/components/modal/practice-modal';
+import { ThemeProvider } from '@/components/providers/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -49,17 +50,19 @@ export default function RootLayout({
       )}
       suppressHydrationWarning
     >
-      <TooltipProvider>
+      <body className="flex min-h-full flex-col">
         <ClerkProvider>
-          <body className="min-h-full flex flex-col">
-            <Toaster />
-            <ExitModal />
-            <HeartsModal />
-            <PracticeModal />
-            {children}
-          </body>
+          <ThemeProvider>
+            <TooltipProvider delayDuration={300}>
+              <Toaster richColors position="top-center" />
+              <ExitModal />
+              <HeartsModal />
+              <PracticeModal />
+              {children}
+            </TooltipProvider>
+          </ThemeProvider>
         </ClerkProvider>
-      </TooltipProvider>
+      </body>
     </html>
   );
 }

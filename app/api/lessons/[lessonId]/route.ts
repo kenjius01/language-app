@@ -3,14 +3,13 @@ import { NextResponse } from 'next/server';
 
 import db from '@/db/drizzle';
 import { lessons } from '@/db/schema';
-import { isAdmin } from '@/lib/admin';
+import { authorizeAdmin } from '@/lib/admin-api';
 
-export const GET = async (req: Request, { params }: { params: Promise<{ lessonId: number }> }) => {
-  if (!isAdmin()) {
-    return new NextResponse('Unauthorized', { status: 403 });
-  }
+export const GET = async (req: Request, { params }: { params: Promise<{ lessonId: string }> }) => {
+  const denied = await authorizeAdmin();
+  if (denied) return denied;
 
-  const { lessonId } = await params;
+  const lessonId = Number((await params).lessonId);
   const data = await db.query.lessons.findFirst({
     where: eq(lessons.id, lessonId),
   });
@@ -18,12 +17,11 @@ export const GET = async (req: Request, { params }: { params: Promise<{ lessonId
   return NextResponse.json(data);
 };
 
-export const PUT = async (req: Request, { params }: { params: Promise<{ lessonId: number }> }) => {
-  if (!isAdmin()) {
-    return new NextResponse('Unauthorized', { status: 403 });
-  }
+export const PUT = async (req: Request, { params }: { params: Promise<{ lessonId: string }> }) => {
+  const denied = await authorizeAdmin();
+  if (denied) return denied;
 
-  const { lessonId } = await params;
+  const lessonId = Number((await params).lessonId);
   const body = await req.json();
   const data = await db
     .update(lessons)
@@ -38,13 +36,12 @@ export const PUT = async (req: Request, { params }: { params: Promise<{ lessonId
 
 export const DELETE = async (
   req: Request,
-  { params }: { params: Promise<{ lessonId: number }> }
+  { params }: { params: Promise<{ lessonId: string }> }
 ) => {
-  if (!isAdmin()) {
-    return new NextResponse('Unauthorized', { status: 403 });
-  }
+  const denied = await authorizeAdmin();
+  if (denied) return denied;
 
-  const { lessonId } = await params;
+  const lessonId = Number((await params).lessonId);
   const data = await db.delete(lessons).where(eq(lessons.id, lessonId)).returning();
 
   return NextResponse.json(data[0]);

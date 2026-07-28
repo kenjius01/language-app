@@ -17,6 +17,14 @@ export type ChallengeWithOptions = Challenge & {
   completed: boolean;
   challengeOptions: ChallengeOption[];
 };
+export type ExerciseResponse =
+  | number
+  | number[]
+  | string
+  | string[]
+  | Record<string, string>
+  | boolean
+  | null;
 export type UserSubscription = typeof userSubscription.$inferSelect & {
   isActive: boolean;
 };

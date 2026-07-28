@@ -1,0 +1,16 @@
+export const exerciseTypeChoices = [
+  'SELECT',
+  'ASSIST',
+  'MULTI_SELECT',
+  'MATCHING',
+  'SENTENCE_ORDER',
+  'FILL_BLANK',
+  'TRANSLATION',
+  'LISTEN_SELECT',
+  'LISTEN_WRITE',
+  'IMAGE_CHOICE',
+  'SPEAKING',
+  'FLASHCARD',
+  'CONVERSATION',
+  'FREE_WRITING',
+].map((id) => ({ id, name: id.replaceAll('_', ' ') }));

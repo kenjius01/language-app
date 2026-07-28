@@ -5,32 +5,33 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  "touch-manipulation group/button inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-bold whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 uppercase tracking-wide",
+  "group/button inline-flex shrink-0 touch-manipulation select-none items-center justify-center whitespace-nowrap rounded-xl border border-transparent bg-clip-padding text-sm font-bold uppercase tracking-wide outline-none transition-[background-color,border-color,color,box-shadow,transform] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          'bg-white text-black border-slate-200 border-2 border-b-4 active:border-b-2 data-[pressed=true]:border-b-2 hover:bg-slate-100 text-slate-500',
+          'border-border bg-card text-foreground shadow-sm hover:bg-muted active:shadow-none',
+        outline: 'border-border bg-transparent text-foreground hover:bg-muted',
         primary:
-          'bg-sky-400 text-primary-foreground border-sky-500 border-2 border-b-4 active:border-b-0 data-[pressed=true]:border-b-2 hover:bg-sky-500/90',
-        primaryOutline: 'bg-white text-sky-500 hover:bg-slate-100 ',
+          'border-primary bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 active:shadow-none',
+        primaryOutline: 'border-primary/30 bg-primary/8 text-primary hover:bg-primary/14',
         secondary:
-          'bg-green-500 text-primary-foreground border-green-600 border-2 border-b-4 active:border-b-0 data-[pressed=true]:border-b-2 hover:bg-green-500/90',
-        secondaryOutline: 'bg-white text-green-500 hover:bg-slate-100',
+          'border-secondary bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/90 active:shadow-none',
+        secondaryOutline: 'border-secondary/30 bg-secondary/8 text-secondary hover:bg-secondary/14',
         danger:
-          'bg-red-500 text-primary-foreground border-red-600 border-2 border-b-4 active:border-b-0 data-[pressed=true]:border-b-2 hover:bg-red-500/90',
-        dangerOutline: 'bg-white text-red-500 hover:bg-slate-100',
+          'border-danger bg-danger text-white shadow-sm hover:bg-danger/90 active:shadow-none',
+        dangerOutline: 'border-danger/30 bg-danger/8 text-danger hover:bg-danger/14',
         super:
           'bg-indigo-500 text-primary-foreground border-indigo-600 border-2 border-b-4 active:border-b-0 data-[pressed=true]:border-b-2 hover:bg-indigo-500/90',
-        superOutline: 'bg-white text-indigo-500 hover:bg-slate-100',
+        superOutline: 'border-indigo-500/30 bg-indigo-500/8 text-indigo-500 hover:bg-indigo-500/14',
         link: 'text-primary underline-offset-4 hover:underline cursor-pointer',
-        ghost: 'bg-transparent border-transparent text-slate-500 border-0 hover:bg-slate-100',
+        ghost:
+          'border-transparent bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground',
         sidebar:
-          'bg-transparent text-slate-500 border-2 border-transparent hover:bg-slate-100 transition-none',
+          'border-transparent bg-transparent text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
         sidebarOutline:
-          'bg-sky-500/15 text-sky-500 border-sky-300 border-2 hover:bg-sky-500/30 transition-none',
-        locked:
-          'bg-neutral-200 text-primary-foreground border-neutral-400 border-b-4 active:border-b-0 hover:bg-neutral-200/90 cursor-not-allowed',
+          'border-sidebar-primary/25 bg-sidebar-primary/12 text-sidebar-primary hover:bg-sidebar-primary/18',
+        locked: 'cursor-not-allowed border-border bg-muted text-muted-foreground',
       },
       size: {
         default:

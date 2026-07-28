@@ -16,16 +16,18 @@ type Props = {
 
 export const Card = ({ id, title, imageSrc, onClick, disabled, isActive }: Props) => {
   return (
-    <div
+    <button
+      type="button"
       onClick={() => onClick(id)}
       className={cn(
-        'h-full border-2 rounded-xl border-b-4 hover:bg-black/5 cursor-pointer active:border-b-2 flex flex-col items-center justify-between p-3 pb-6 min-h-54.25 min-w-50',
+        'flex min-h-52 w-full cursor-pointer flex-col items-center justify-between rounded-2xl border bg-card p-4 pb-6 text-left shadow-sm transition-[background-color,border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30 active:translate-y-0',
+        isActive && 'border-primary/40 bg-primary/5',
         disabled && 'pointer-events-none opacity-50'
       )}
     >
       <div className="w-full flex items-center justify-end">
         {isActive && (
-          <div className="rounded-md bg-green-600 flex items-center justify-center p-1.5">
+          <div className="flex items-center justify-center rounded-lg bg-secondary p-1.5">
             <Check className="text-white stroke-4 h-4 w-4" />
           </div>
         )}
@@ -35,9 +37,9 @@ export const Card = ({ id, title, imageSrc, onClick, disabled, isActive }: Props
         alt={title}
         height={70}
         width={93.33}
-        className="rounded-lg drop-shadow-md border object-cover"
+        className="rounded-xl border object-cover drop-shadow-md"
       />
-      <p className="text-neutral-700 text-center font-bold">{title}</p>
-    </div>
+      <p className="text-center font-bold text-foreground">{title}</p>
+    </button>
   );
 };

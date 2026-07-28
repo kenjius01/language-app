@@ -6,7 +6,6 @@ import { ChallengeStatus, ChallengeType } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 type Props = {
-  id: number;
   text: string;
   imageSrc: string | null;
   shortcut: string;
@@ -19,7 +18,6 @@ type Props = {
 };
 
 export const Card = ({
-  id,
   text,
   imageSrc,
   shortcut,
@@ -30,7 +28,7 @@ export const Card = ({
   audioSrc,
   type,
 }: Props) => {
-  const [audio, _, controls] = useAudio({ src: audioSrc || '' });
+  const [audio, , controls] = useAudio({ src: audioSrc || '' });
   const handleClick = useCallback(() => {
     if (disabled) return;
     controls.play();

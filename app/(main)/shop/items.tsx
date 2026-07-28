@@ -42,10 +42,10 @@ export const Items = ({ hearts, points, hasActiveSubscription }: Props) => {
   };
   return (
     <ul className="w-full">
-      <div className="flex items-center w-full p-4 gap-x-4 border-t-2">
+      <li className="flex w-full items-center gap-x-3 border-t p-3 sm:gap-x-4 sm:p-4">
         <Image src={'/heart.svg'} alt={'Heart'} width={60} height={60} className="" />
         <div className="flex-1">
-          <p className="text-neutral-700 text-base lg:text-xl font-bold">Refill Hearts</p>
+          <p className="text-base font-bold text-foreground lg:text-xl">Refill Hearts</p>
         </div>
         <Button
           onClick={onRefillHearts}
@@ -60,16 +60,16 @@ export const Items = ({ hearts, points, hasActiveSubscription }: Props) => {
             </div>
           )}
         </Button>
-      </div>
-      <div className="flex items-center w-full p-4 gap-x-4 border-t-2 pt-8">
+      </li>
+      <li className="flex w-full items-center gap-x-3 border-t p-3 pt-6 sm:gap-x-4 sm:p-4 sm:pt-8">
         <Image src={'/unlimited.svg'} alt={'Pro'} width={60} height={60} className="" />
         <div className="flex-1">
-          <p className="text-neutral-700 text-base lg:text-xl font-bold">Unlimited hearts</p>
+          <p className="text-base font-bold text-foreground lg:text-xl">Unlimited hearts</p>
         </div>
         <Button disabled={pending} onClick={onUpgrade}>
           {hasActiveSubscription ? 'Settings' : 'Upgrade'}
         </Button>
-      </div>
+      </li>
     </ul>
   );
 };

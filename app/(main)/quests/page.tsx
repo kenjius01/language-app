@@ -26,7 +26,7 @@ const QuestsPage = async () => {
   const isPro = !!userSubscription?.isActive;
 
   return (
-    <div className="flex flex-row-reverse gap-12 px-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-row-reverse gap-8 px-4 py-6 sm:px-6 lg:px-8">
       <StickyWrapper>
         <UserProgress
           activeCourse={userProgress.activeCourse}
@@ -39,7 +39,7 @@ const QuestsPage = async () => {
       <FeedWrapper>
         <div className="w-full flex flex-col items-center">
           <Image src="/quests.svg" alt="Quests" height={90} width={90} />
-          <h1 className="text-center font-bold text-neutral-800 text-2xl my-6">Quests</h1>
+          <h1 className="my-6 text-center font-heading text-3xl font-bold">Quests</h1>
           <p className="text-muted-foreground text-center text-lg mb-6">
             Complete quests by earning points.
           </p>
@@ -48,13 +48,13 @@ const QuestsPage = async () => {
               const progress = (userProgress.points / quest.value) * 100;
 
               return (
-                <div className="flex items-center w-full p-4 gap-x-4 border-t-2" key={quest.title}>
+                <li className="flex w-full items-center gap-x-4 border-t p-4" key={quest.title}>
                   <Image src="/points.svg" alt="Points" width={60} height={60} />
                   <div className="flex flex-col gap-y-2 w-full">
-                    <p className="text-neutral-700 text-xl font-bold">{quest.title}</p>
+                    <p className="text-base font-bold text-foreground sm:text-xl">{quest.title}</p>
                     <Progress value={progress} className="h-3" />
                   </div>
-                </div>
+                </li>
               );
             })}
           </ul>

@@ -16,9 +16,9 @@ type Props = {
 
 export const UserProgress = ({ activeCourse, hearts, points, hasActiveSubscription }: Props) => {
   return (
-    <div className="flex items-center justify-between gap-x-2 w-full">
+    <div className="flex w-full items-center justify-between gap-1 rounded-2xl border bg-card p-2 shadow-sm">
       <Link href={ROUTES.COURSES}>
-        <Button variant={'ghost'}>
+        <Button variant="ghost" size="icon" aria-label={`Change course from ${activeCourse.title}`}>
           {activeCourse && (
             <Image
               loading="eager"
@@ -26,19 +26,19 @@ export const UserProgress = ({ activeCourse, hearts, points, hasActiveSubscripti
               alt={activeCourse.title}
               width={32}
               height={32}
-              className="rounded-md border"
+              className="rounded-lg border"
             />
           )}
         </Button>
       </Link>
       <Link href={ROUTES.SHOP}>
-        <Button variant={'ghost'} className="text-orange-500">
+        <Button variant="ghost" className="text-warning" aria-label={`${points} total XP`}>
           <Image src="/points.svg" alt="Points" width={28} height={28} className="mr-2" />
           {points}
         </Button>
       </Link>
       <Link href={ROUTES.SHOP}>
-        <Button variant={'ghost'} className="text-rose-500">
+        <Button variant="ghost" className="text-danger" aria-label={`${hearts} hearts`}>
           <Image src="/heart.svg" alt="Hearts" width={22} height={22} className="mr-2" />
           {hasActiveSubscription ? <InfinityIcon className="h-4 w-4 stroke-3" /> : hearts}
         </Button>

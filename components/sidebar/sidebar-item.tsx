@@ -15,12 +15,12 @@ export const SidebarItem = ({ label, iconSrc, href, isActive }: Props) => {
   return (
     <Button
       variant={isActive ? 'sidebarOutline' : 'sidebar'}
-      className="justify-start h-13"
+      className="h-12 w-full justify-start px-3 normal-case tracking-normal"
       asChild
     >
       <Link href={href}>
         {iconSrc && (
-          <Image src={iconSrc} alt={`${label} icon`} width={32} height={32} className="mr-5" />
+          <Image src={iconSrc} alt="" aria-hidden="true" width={30} height={30} className="mr-3" />
         )}
         {label}
       </Link>

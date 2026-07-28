@@ -4,8 +4,8 @@ type Props = {
 
 export const StickyWrapper = ({ children }: Props) => {
   return (
-    <div className="hidden lg:block sticky w-92 self-end bottom-6">
-      <div className="min-h-[calc(100vh-48px)] sticky top-6 flex flex-col gap-y-4">{children}</div>
-    </div>
+    <aside className="sticky top-6 hidden h-fit w-88 shrink-0 self-start xl:block">
+      <div className="flex flex-col gap-y-4">{children}</div>
+    </aside>
   );
 };

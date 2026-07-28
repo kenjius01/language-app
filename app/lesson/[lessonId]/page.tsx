@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import { getLesson, getUserProgress, getUserSubscription } from '@/db/queries';
+import { getLesson, getUnits, getUserProgress, getUserSubscription } from '@/db/queries';
 import { ROUTES } from '@/lib/routes';
 
 import { Quiz } from '../quiz';
@@ -16,11 +16,13 @@ const LessonIdPage = async ({ params }: Props) => {
   const lessonData = getLesson(Number(resolvedParams.lessonId));
   const userProgressData = getUserProgress();
   const userSubscriptionData = getUserSubscription();
+  const unitsData = getUnits();
 
-  const [lesson, userProgress, userSubscription] = await Promise.all([
+  const [lesson, userProgress, userSubscription, units] = await Promise.all([
     lessonData,
     userProgressData,
     userSubscriptionData,
+    unitsData,
   ]);
 
   if (!lesson || !userProgress) {
@@ -33,6 +35,8 @@ const LessonIdPage = async ({ params }: Props) => {
           lesson.challenges.length) *
         100
       : 0;
+  const lessons = units.flatMap((unit) => unit.lessons);
+  const lessonIndex = lessons.findIndex((item) => item.id === lesson.id);
 
   return (
     <Quiz
@@ -41,6 +45,7 @@ const LessonIdPage = async ({ params }: Props) => {
       initialHearts={userProgress.hearts}
       initialPercentage={initialPercentage}
       userSubscription={userSubscription}
+      nextLessonId={lessons[lessonIndex + 1]?.id ?? null}
     />
   );
 };
